@@ -1,0 +1,54 @@
+{
+    "version": 10,
+    "cmakeMinimumRequired": {
+        "major": 3,
+        "minor": 31,
+        "patch": 0
+    },
+    "configurePresets": [
+        {
+            "name": "config_base",
+            "displayName": "Default Development Build",
+            "generator": "Unix Makefiles",
+            "hidden": true,
+            "cacheVariables": {
+                "CMAKE_PROJECT_NAME": "$env{CMAKE_PROJECT_NAME}"
+            },
+            "binaryDir": "${sourceDir}/build"
+        },
+        {
+            "name": "Debug",
+            "displayName": "Debug Development Build",
+            "description": "Debug build with tests enabled",
+            "inherits": "config_base",
+            "hidden": false,
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "build_examples_enable": true,
+                "build_tests_enable": false
+            }
+        },
+        {
+            "name": "Release",
+            "displayName": "Release Development Build",
+            "description": "Release build with tests enabled",
+            "inherits": "config_base",
+            "hidden": false,
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "build_examples_enable": false,
+                "build_tests_enable": false
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "Debug",
+            "configurePreset": "Debug"
+        },
+        {
+            "name": "Release",
+            "configurePreset": "Release"
+        }
+    ]
+}
