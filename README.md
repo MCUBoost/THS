@@ -76,7 +76,7 @@ This project uses **CMake** and **CMake Presets** for configuration and building
 
 ## License
 
-This project is licensed under the [MIT License](./LICENSE). Please read the LICENSE file for details.
+This project is licensed under the MIT License. Please see the LICENSE file for more information.
 
 
 
