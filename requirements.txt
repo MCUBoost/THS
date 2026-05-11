@@ -1,0 +1,6 @@
+altgraph>=0.17.5
+colorama==0.4.6
+packaging==25.0
+pyinstall==0.1.4
+pyinstaller==6.16.0
+pyinstaller-hooks-contrib==2025.9
