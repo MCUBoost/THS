@@ -42,77 +42,41 @@ This project uses **CMake** and **CMake Presets** for configuration and building
 - [CMake](https://cmake.org/) (version 3.20 or newer recommended)
 - A C compiler (e.g., gcc, clang)
 
-## Python Virtual Environment Setup
-
-For Python-related tooling (such as development scripts or utilities), it is recommended to use a virtual environment. Follow these steps to set up and activate a Python virtual environment, and install required dependencies:
-
-1. **Create a virtual environment** (if you haven't already):
-
-   ```sh
-   python3 -m venv .venv
-   ```
-
-2. **Activate the virtual environment**:
-
-   ```sh
-   source .venv/bin/activate
-   ```
-
-   After activation, your prompt will be prefixed by `(.venv)` indicating you're using the environment.
-
-3. **Create a `requirements.txt` file** (if it does not exist):
-
-   ```sh
-   touch requirements.txt
-   ```
-
-4. **Install the required Python packages**:
-
-   ```sh
-   pip install -r requirements.txt
-   ```
-
-   *(The `-r` flag tells `pip` to install all requirements listed in the file.)*
-
-5. **Deactivate the virtual environment** (when done working):
-
-   ```sh
-   deactivate
-   ```
-
-**Tip:** Always activate your virtual environment before running Python scripts or installing additional packages for the project!
 
 
-### Build using CMake Presets
+## Building with Docker (Recommended)
 
-1. **Configure the project** (choose either Debug or Release preset):
+For a fast and reproducible setup, it is recommended to build and run the project using Docker. This avoids the need to install build tools and dependencies directly on your system.
 
-   ```sh
-   cmake --preset=Debug
-   # or
-   cmake --preset=Release
-   ```
+### 1. Build the Docker image
 
-2. **Build the project**:
+```sh
+docker build -t ths-project .
+```
 
-   ```sh
-   cmake --build --preset=Debug
-   # or
-   cmake --build --preset=Release
-   ```
+### 2. Build and run the application inside Docker
 
-3. **Run the application**:
+You can use the following command to build (and run) within a container:
 
-   After building, the executable can be found in the corresponding preset's build directory (typically `build/`). For example:
+```sh
+docker run --rm -it -v $(pwd):/src -w /src ths-project
+```
 
-   ```sh
-   ./build/app
-   ```
+This assumes your `Dockerfile` sets up CMake and a C compiler. Adjust paths as needed.
 
-### Notes
+---
 
-- The project uses `CMakePresets.json` to provide portable, consistent build environments.
-- You can inspect or modify configure/build presets in `CMakePresets.json` as needed.
+## Alternative: Using bpm or CMake Directly
+
+If you prefer working outside Docker, you can build the project directly:
+
+- Using [bpm (Build Package Manager)](./docs/HowToStart/bpm.md):  
+  Run the Python-based CLI tool for configuration and building.
+- Using plain [CMake](./docs/HowToStart/cmake.md):  
+  Invoke standard CMake presets and commands as documented.
+
+See the [HowToStart](./docs/HowToStart/) directory for step-by-step instructions on both methods.
+
 
 
 ## License
