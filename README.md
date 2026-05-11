@@ -1,6 +1,6 @@
 # Temperature and Humidity Sensor
 ## Road map:
-- [ ] Base Project Structure 
+
 - [x] Base Project Structure
     - CMake-based build system
     - `app/` directory with main application code
