@@ -70,7 +70,7 @@ This assumes your `Dockerfile` sets up CMake and a C compiler. Adjust paths as n
 
 If you prefer working outside Docker, you can build the project directly:
 
-- Using [bpm (Build Package Manager)](./docs/HowToStart/bpm.md):  
+- Using [bpm (Build Project Manager)](./docs/HowToStart/bpm.md):  
   Run the Python-based CLI tool for configuration and building.
 - Using plain [CMake](./docs/HowToStart/cmake.md):  
   Invoke standard CMake presets and commands as documented.

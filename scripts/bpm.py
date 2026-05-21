@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """
-Project Pipeline Manager
-========================
+Build Project Manager
+=====================
 A unified command-line tool for configuring, building, and testing C/C++ projects.
 
-This tool provides a consistent interface for developer pipelines and CI systems.
+This tool provides a consistent interface for local builds and CI/CD workflows.
 
 Usage examples:
-    ppm --config Debug
-    ppm --build Release
-    ppm --project IoT --config Debug --build Debug
-    ppm --test Unit
-    ppm --version
+    bpm --config Debug
+    bpm --build Release
+    bpm --project IoT --config Debug --build Debug
+    bpm --test Unit
+    bpm --version
 
 Key Features:
     • Configure CMake projects using presets
@@ -51,7 +51,7 @@ def _run(cmd: List[str], cwd: Optional[Path] = None,
 
 
 # --------------------------------------------------------------------------- #
-# Pipeline Operations
+# Project Operations
 # --------------------------------------------------------------------------- #
 
 def configure_project(build_type: str, project_name: str) -> bool:
@@ -103,14 +103,14 @@ def create_cli_parser() -> argparse.ArgumentParser:
     Creates and returns the command-line argument parser.
     """
     parser = argparse.ArgumentParser(
-        prog="ppm",
-        description="Project Pipeline Manager CLI"
+        prog="bpm",
+        description="Build Project Manager CLI"
     )
 
     parser.add_argument(
         "--version",
         action="version",
-        version="Project Pipeline Manager 1.0",
+        version="Build Project Manager 1.0",
         help="Show version information and exit"
     )
 
@@ -144,7 +144,7 @@ def create_cli_parser() -> argparse.ArgumentParser:
 
 def main(argv: Optional[List[str]] = None) -> int:
     """
-    Main entry point of the Project Pipeline Manager CLI.
+    Main entry point of the Build Project Manager CLI.
     """
     parser = create_cli_parser()
     args = parser.parse_args(argv)

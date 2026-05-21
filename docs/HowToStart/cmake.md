@@ -1,7 +1,7 @@
 ## Using CMake and CMake Presets Directly
 
 > **Recommendation:**  
-> We strongly recommend using our `bpm` (Build Package Manager) tool for an easier and consistent project workflow.  
+> We strongly recommend using our `bpm` (Build Project Manager) tool for an easier and consistent project workflow.  
 > However, if you prefer to use CMake and CMake Presets directly, follow the tutorial below.
 
 ---
