@@ -1,0 +1,27 @@
+# Virtual env and Python artifacts
+.venv/
+__pycache__/
+*.pyc
+dist/
+build/
+*.spec
+
+# Git and editor
+.git/
+.gitignore
+.vscode/
+.cursor/
+
+# CMake build outputs
+build/
+build-*/
+cmake-build-*/
+
+# Docs and misc (if not needed in the image)
+docs/
+*.md
+!README.md
+
+# Secrets — never copy into images
+.env
+*.pem
