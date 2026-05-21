@@ -134,6 +134,7 @@ def create_cli_parser() -> argparse.ArgumentParser:
         choices=["Debug", "Release"],
         help="Build the project using the specified build type"
     )
+    
 
     return parser
 

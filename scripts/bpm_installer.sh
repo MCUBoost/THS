@@ -6,14 +6,7 @@ PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VENV_DIR="${PROJECT_DIR}/.venv"
 DIST_BINARY="${PROJECT_DIR}/dist/bpm"
 
-# Default: system-wide install to /usr/local/bin. Set BPM_INSTALL_USER=1 for ~/.local/bin.
-if [[ "${BPM_INSTALL_USER:-0}" == "1" ]]; then
-	INSTALL_DIR="${BPM_INSTALL_DIR:-${HOME}/.local/bin}"
-	USE_SUDO=0
-else
-	INSTALL_DIR="/usr/local/bin"
-	USE_SUDO=1
-fi
+
 
 check_venv() {
 	local root="${1:-.}"
@@ -48,18 +41,16 @@ build_bpm() {
 }
 
 install_bpm() {
-	if [[ ! -f "${DIST_BINARY}" ]]; then
-		echo "Build failed: ${DIST_BINARY} not found" >&2
-		exit 1
-	fi
-
-	if [[ "${USE_SUDO}" == "1" ]]; then
-		echo "Installing bpm to ${INSTALL_DIR} (requires sudo)..."
-		sudo install -m 755 "${DIST_BINARY}" "${INSTALL_DIR}/bpm"
-	else
+	if [[ "${BPM_INSTALL_USER:-0}" == "1" ]]; then
 		mkdir -p "${INSTALL_DIR}"
-		echo "Installing bpm to ${INSTALL_DIR}..."
 		install -m 755 "${DIST_BINARY}" "${INSTALL_DIR}/bpm"
+	elif [[ "$(id -u)" -eq 0 ]]; then
+		install -m 755 "${DIST_BINARY}" "/usr/local/bin/bpm"
+	elif command -v sudo &>/dev/null; then
+		sudo install -m 755 "${DIST_BINARY}" "/usr/local/bin/bpm"
+	else
+		echo "No sudo and not root. Use: BPM_INSTALL_USER=1 $0" >&2
+		exit 1
 	fi
 }
 
