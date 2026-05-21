@@ -14,7 +14,6 @@ RUN apt-get install -y --no-install-recommends \
     libcurl4-openssl-dev \
     libncurses5-dev \
     libjsoncpp-dev
- 
 
 # 3. Install Python3 and pip (if not already present)
 RUN apt-get install -y --no-install-recommends \
@@ -34,7 +33,8 @@ RUN apt-get purge -y git \
 WORKDIR /ths-project
 COPY . /ths-project
 
+# Install Build Project Manager
 RUN chmod +x ./scripts/bpm_installer.sh \
     && ./scripts/bpm_installer.sh
-    
+
 CMD ["/bin/bash"]
