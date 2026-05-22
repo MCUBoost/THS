@@ -93,7 +93,44 @@ def build_project(build_type: str) -> bool:
     log.success("Build completed successfully.")
     return True
 
+def clean_project(build_type: str) -> bool:
+    """
+    Clean the project using the provided CMake preset.
+    """
+    log.info(f"Cleaning project with configuration '{build_type}'...")
 
+    ret = _run([
+        "cmake",
+        "--build",
+        "--preset", build_type,
+        "--target",
+        "clean"
+    ])
+
+    if ret != 0:
+        log.fatal(f"Clean failed (exit code {ret}).")
+        return False
+
+    log.success("Clean completed successfully.")
+    return True
+
+def remove_project(build_type: str) -> bool:
+    """
+    Remove the project.
+    """
+    log.info(f"Removing project with configuration '{build_type}'...")
+
+    ret = _run([
+        "rm",
+        "-rf", f"build/{build_type}"
+    ])
+
+    if ret != 0:
+        log.fatal(f"Remove failed (exit code {ret}).")
+        return False
+
+    log.success("Remove completed successfully.")
+    return True
 # --------------------------------------------------------------------------- #
 # CLI Initialization
 # --------------------------------------------------------------------------- #
@@ -135,6 +172,19 @@ def create_cli_parser() -> argparse.ArgumentParser:
         help="Build the project using the specified build type"
     )
     
+    parser.add_argument(
+        "--clean",
+        type=str,
+        choices=["Debug", "Release"],
+        help="Build the project using the specified build type"
+    )
+    
+    parser.add_argument(
+        "--remove",
+        type=str,
+        choices=["Debug", "Release"],
+        help="Build the project using the specified build type"
+    )
 
     return parser
 
@@ -164,7 +214,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.build:
         if not build_project(args.build):
             return 1
-
+    if args.clean:
+        if not clean_project(args.clean):
+            return 1
+    if args.remove:
+        if not remove_project(args.remove):
+            return 1
 
     return 0
 
