@@ -1,8 +1,8 @@
 {
-    "version": 10,
+    "version": 3,
     "cmakeMinimumRequired": {
         "major": 3,
-        "minor": 31,
+        "minor": 22,
         "patch": 0
     },
     "configurePresets": [
@@ -12,9 +12,10 @@
             "generator": "Unix Makefiles",
             "hidden": true,
             "cacheVariables": {
-                "CMAKE_PROJECT_NAME": "$env{CMAKE_PROJECT_NAME}"
+                "CMAKE_PROJECT_NAME": "$env{CMAKE_PROJECT_NAME}",
+                "CMAKE_BUILD_TYPE": "${presetName}"
             },
-            "binaryDir": "${sourceDir}/build"
+            "binaryDir": "${sourceDir}/build/${presetName}"
         },
         {
             "name": "Debug",
@@ -23,7 +24,6 @@
             "inherits": "config_base",
             "hidden": false,
             "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "Debug",
                 "build_examples_enable": true,
                 "build_tests_enable": false
             }
@@ -35,7 +35,6 @@
             "inherits": "config_base",
             "hidden": false,
             "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "Release",
                 "build_examples_enable": false,
                 "build_tests_enable": false
             }
