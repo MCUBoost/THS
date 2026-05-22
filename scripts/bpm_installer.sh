@@ -36,7 +36,7 @@ build_bpm() {
 	pyinstaller --onefile --clean \
 		--paths scripts \
 		--name bpm \
-		scripts/bpm.py \
+		bpm/main.py \
 		--distpath dist
 }
 
