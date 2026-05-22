@@ -12,10 +12,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Run Test via Docker Compose
+      - name: Build Docker
+        run: docker build -t ths-test -f docker/Dockerfile.base .
 
-        env:
-          CI: "true"
-          TARGET_PROJECT: ""
-        run: |
-          docker compose --profile test run -e CI -e TARGET_PROJECT --rm tester
+      - name: Run Test in Container
+        run: docker run -e CI=true -e TARGET_PROJECT=IoT ths-test
