@@ -16,6 +16,6 @@ jobs:
 
         env:
           CI: "true"
-          TARGET_PROJECT: "THS"
+          TARGET_PROJECT: ""
         run: |
-          docker compose --profile test run --rm tester
+          docker compose --profile test run -e CI -e TARGET_PROJECT --rm tester
