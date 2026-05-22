@@ -10,3 +10,22 @@ target_sources(${PROJECT_NAME} PRIVATE
 )
 message("BUILD_TYPE: ${CMAKE_BUILD_TYPE}")
 target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app)
+
+if(build_tests_enable)
+    # add test framework into project
+    include(FetchContent)
+
+    FetchContent_Declare(
+    googletest
+    URL https://github.com/google/googletest/archive/refs/tags/v1.17.0.zip
+    )
+
+    # Prevent GoogleTest from installing anything
+    set(INSTALL_GTEST OFF)
+
+    FetchContent_MakeAvailable(googletest)
+
+    enable_testing()
+    add_subdirectory(tests)
+
+endif()

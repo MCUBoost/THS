@@ -131,6 +131,25 @@ def remove_project(build_type: str) -> bool:
 
     log.success("Remove completed successfully.")
     return True
+
+def test_project(build_type: str) -> bool:
+    """
+    Test the project.
+    """
+    log.info(f"Testing project with configuration '{build_type}'...")
+
+    ret = _run([
+        "ctest",
+        "--test-dir", f"build/{build_type}",
+        "--output-on-failure"
+    ])
+
+    if ret != 0:
+        log.fatal(f"Remove failed (exit code {ret}).")
+        return False
+
+    log.success("Remove completed successfully.")
+    return True
 # --------------------------------------------------------------------------- #
 # CLI Initialization
 # --------------------------------------------------------------------------- #
@@ -176,14 +195,21 @@ def create_cli_parser() -> argparse.ArgumentParser:
         "--clean",
         type=str,
         choices=["Debug", "Release"],
-        help="Build the project using the specified build type"
+        help="Clean the project using the specified build type"
     )
     
     parser.add_argument(
         "--remove",
         type=str,
         choices=["Debug", "Release"],
-        help="Build the project using the specified build type"
+        help="Remove the project using the specified build type"
+    )
+    
+    parser.add_argument(
+        "--test",
+        type=str,
+        choices=["Debug", "Release"],
+        help="Test the project using the specified build type"
     )
 
     return parser
@@ -219,6 +245,9 @@ def main(argv: Optional[List[str]] = None) -> int:
             return 1
     if args.remove:
         if not remove_project(args.remove):
+            return 1
+    if args.test:
+        if not test_project(args.test):
             return 1
 
     return 0

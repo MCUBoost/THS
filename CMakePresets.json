@@ -25,7 +25,7 @@
             "hidden": false,
             "cacheVariables": {
                 "build_examples_enable": true,
-                "build_tests_enable": false
+                "build_tests_enable": true
             }
         },
         {
