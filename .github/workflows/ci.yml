@@ -16,4 +16,4 @@ jobs:
         run: docker build -t ths-test -f docker/Dockerfile.base .
 
       - name: Run Test in Container
-        run: docker run -e CI=true -e TARGET_PROJECT=IoT ths-test
+        run: docker run -e CI=true -e TARGET_PROJECT=THS ths-test
