@@ -1,16 +1,21 @@
-name: CICD Pipeline
+name: CI/CD Pipeline
 
 on:
-    push:
-        branches: [master, develop]
-    pull_request: 
-        branches: [master,develop]
-jobs:
-    build-and-test:
-        runs-n: ubuntu-latest
-        steps:
-        - uses: actions/checkout@v4
+  push:
+    branches: [ master, develop ]
+  pull_request: 
+    branches: [ master, develop ]
 
-        - name: Build-with-Docker
-            run: |
-                docker build -t ths-test -f docker/Dockerfile.base .
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run Test via Docker Compose
+
+        env:
+          CI: "true"
+          TARGET_PROJECT: "THS"
+        run: |
+          docker compose --profile test run --rm tester
