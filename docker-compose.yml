@@ -1,8 +1,20 @@
-version: "3.9"
 services:
+  dev:
+    image: ths-project-dev
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.base
+    volumes:
+      - .:/ths-project
+    command: /bin/bash
+    profiles: ["dev"]
 
-    base:
-        build:
-            context: .
-            dockerfile: docker/Dockerfile.base
-        image: ths-project
+  tester:
+    image: ths-project-debug-test
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.base
+    volumes:
+      - .:/app
+    command: --debug-test
+    profiles: ["test"]
