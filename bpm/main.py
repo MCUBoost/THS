@@ -173,7 +173,7 @@ def create_cli_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--project",
         type=str,
-        choices=["IoT", "Railway"],
+        choices=["THS"],
         help="Select which project configuration to use"
     )
 

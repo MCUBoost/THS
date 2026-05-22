@@ -3,7 +3,7 @@ set -e
 
 if [ "$1" = "--debug-test" ]; then
     echo "--- [Local Debug Test Mode] ---"
-    bpm --config Debug --project IoT
+    bpm --config Debug --project "$TARGET_PROJECT"
     bpm --build Debug
     bpm --test Debug
     exit 0
