@@ -1,57 +1,89 @@
-## Using CMake and CMake Presets Directly
+# Using CMake and CMake Presets
 
-> **Recommendation:**  
-> We strongly recommend using our `bpm` (Build Project Manager) tool for an easier and consistent project workflow.  
-> However, if you prefer to use CMake and CMake Presets directly, follow the tutorial below.
+> **Recommendation:** Use [`bpm`](./bpm.md) (Build Project Manager) for the same workflow with less typing. This guide covers CMake directly.
 
----
+## Prerequisites
 
-### Prerequisites
+- [CMake](https://cmake.org/) 3.22+ (see `cmake_minimum_required` in `CMakePresets.json`)
+- A C/C++ compiler (gcc, clang)
+- For tests: C++ compiler for GoogleTest (Debug preset)
 
-- [CMake](https://cmake.org/) (version 3.20 or newer is recommended)
-- A C compiler (e.g., gcc, clang)
+## Presets
 
-### Step 1: Configure the Project
+`CMakePresets.json` defines:
 
-First, generate the build system using one of the available CMake Presets. The `CMakePresets.json` file at the project root describes the available presets (e.g., `Debug`, `Release`).
+| Preset | Build type | Tests | Output directory |
+|--------|------------|-------|------------------|
+| `Debug` | Debug | Enabled (`build_tests_enable`) | `build/Debug/` |
+| `Release` | Release | Disabled | `build/Release/` |
 
-```sh
-cmake --preset=Debug
-# or for release build:
-cmake --preset=Release
-```
-
-This command will configure your build directory according to the preset—for example, creating a `build/Debug/` or `build/Release/` folder with all necessary files.
-
-### Step 2: Build the Project
-
-To build your project, use the `--build` command with the same preset:
+Set the project name when configuring (used by test targets):
 
 ```sh
-cmake --build --preset=Debug
-# or
-cmake --build --preset=Release
+export CMAKE_PROJECT_NAME=THS
 ```
 
-This compiles your sources and creates the output binaries in the corresponding build folder.
+## Configure and build
 
-### Step 3: Run Your Application
+```sh
+cmake --preset Debug
+cmake --build --preset Debug
+```
 
-After building, the executable (for example, `app`) will be located in the build directory. You can run it like so:
+Release:
+
+```sh
+cmake --preset Release
+cmake --build --preset Release
+```
+
+Binaries (e.g. `app`) are under `build/Debug/` or `build/Release/`.
+
+## Run the application
 
 ```sh
 ./build/Debug/app
-# or
-./build/Release/app
 ```
 
-### Notes
+## Unit tests
 
-- You can inspect and customize your presets in the `CMakePresets.json` file.
-- If you encounter configuration errors, ensure you have all dependencies installed and that your compiler is available on your `PATH`.
-- For more advanced CMake usage, see the [CMake Documentation](https://cmake.org/cmake/help/latest/manual/cmake.1.html).
+Tests are added when `build_tests_enable` is ON (Debug preset). GoogleTest is fetched via `FetchContent` in the root `CMakeLists.txt`.
 
----
+```sh
+cmake --preset Debug
+cmake --build --preset Debug
+ctest --test-dir build/Debug --output-on-failure
+```
 
-**Summary:**  
-For most users, the quickest start is with the `bpm` tool, which wraps these steps for you. But you are always free to use plain CMake commands and presets for manual or custom workflows.
+Or with `bpm`:
+
+```sh
+bpm --project THS --config Debug --build Debug --test Debug
+```
+
+Test sources: `tests/test.cpp`, `tests/CMakeLists.txt`.
+
+## Clean build directory
+
+```sh
+cmake --build --preset Debug --target clean
+# or remove entirely:
+rm -rf build/Debug
+```
+
+`bpm --clean Debug` and `bpm --remove Debug` wrap these steps.
+
+## Notes
+
+- Customize presets in `CMakePresets.json` (cache variables, `binaryDir`, test flags).
+- CI via Docker uses the Release preset in `scripts/entrypoint.sh`; local test profile uses Debug so tests are built.
+- For Docker-based builds, see [docker.md](./docker.md).
+
+## Summary
+
+| Task | Command |
+|------|---------|
+| Configure | `cmake --preset Debug` |
+| Build | `cmake --build --preset Debug` |
+| Test | `ctest --test-dir build/Debug --output-on-failure` |
+| All-in-one (tool) | `bpm --project THS --config Debug --build Debug --test Debug` |

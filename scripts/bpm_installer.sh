@@ -34,7 +34,7 @@ build_bpm() {
 	echo "Building bpm executable with PyInstaller..."
 	cd "${PROJECT_DIR}"
 	pyinstaller --onefile --clean \
-		--paths scripts \
+		--paths bpm \
 		--name bpm \
 		bpm/main.py \
 		--distpath dist
