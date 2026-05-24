@@ -1,23 +1,32 @@
 cmake_minimum_required(VERSION 3.20)
 project(app VERSION 1.0.0 LANGUAGES C)
 
+include_directories(src/ths)
+add_subdirectory(src/ths)
+
 add_executable(${PROJECT_NAME} main.c)
 
-target_sources(${PROJECT_NAME} PRIVATE 
+target_sources(${PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/app/app.c
     ${CMAKE_CURRENT_SOURCE_DIR}/app/app.h
     ${CMAKE_CURRENT_SOURCE_DIR}/main.c
 )
 message("BUILD_TYPE: ${CMAKE_BUILD_TYPE}")
-target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app)
+target_include_directories(${PROJECT_NAME} PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/app
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/ths
+)
+
+target_link_libraries(${PROJECT_NAME} PRIVATE ths)
+
 
 if(build_tests_enable)
     # add test framework into project
     include(FetchContent)
 
     FetchContent_Declare(
-    googletest
-    URL https://github.com/google/googletest/archive/refs/tags/v1.17.0.zip
+        googletest
+        URL https://github.com/google/googletest/archive/refs/tags/v1.17.0.zip
     )
 
     # Prevent GoogleTest from installing anything
