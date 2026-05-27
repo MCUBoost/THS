@@ -112,6 +112,7 @@ On push/PR to `master` or `develop`, GitHub Actions (`.github/workflows/ci.yml`)
 
 | Guide | Description |
 |-------|-------------|
+| [Versioning](./docs/VERSIONING.md) | Step-by-step guide to bump, tag, and release versions |
 | [bpm](./docs/HowToStart/bpm.md) | Install and use Build Project Manager |
 | [CMake](./docs/HowToStart/cmake.md) | Presets, build, and tests without `bpm` |
 | [Docker](./docs/HowToStart/docker.md) | Images, Compose profiles, entrypoint, CI |
