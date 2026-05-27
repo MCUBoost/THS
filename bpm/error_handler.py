@@ -1,3 +1,5 @@
+import sys
+
 from colorama import Fore, Back, Style
 
 
@@ -27,4 +29,4 @@ class Log:
     def fatal(self, message):
         print(Fore.RED + f"[FATAL ERROR]: {message}" + Style.RESET_ALL)
         print(Fore.RED + "[Error State]: Exit from application." + Style.RESET_ALL)
-        exit(1)
+        sys.exit(1)

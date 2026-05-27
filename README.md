@@ -1,88 +1,153 @@
-# Temperature and Humidity Sensor
-## Road map:
+# Temperature and Humidity Sensor (THS)
 
-- [x] Base Project Structure
-    - CMake-based build system
-    - `app/` directory with main application code
-    - Modular source/header layout
-- [ ] Mock Temperature and Humidity Sensor
-    - Create a mock sensor module to simulate THS readings (temperature/humidity)
-- [ ] Simple Application Scenario
-    - Application initializes the sensor and outputs sample readings to stdout
-    - Demonstrate processing and printing mock sensor data
-- [ ] Unit Tests
-    - Add test cases for mock sensor
-    - Test application logic for reading and interpreting sensor data
+Firmware and tooling for the THS project: CMake-based C application, unit tests (GoogleTest), **Build Project Manager (`bpm`)**, and Docker-based dev/CI workflows.
 
----
+**Current release:** [v0.1.0](CHANGELOG.md#010---2026-05-27)
 
-## Project Structure
+## Version summary
 
-```
+| Component | Version | Location |
+|-----------|---------|----------|
+| Firmware (`app`) | 0.1.0 | `CMakeLists.txt` |
+| THS library | 0.1.0 | `src/ths/CMakeLists.txt` |
+| bpm (Build Project Manager) | 0.1.0 | `bpm/main.py` |
+| Test suite | 0.1.0 | `tests/CMakeLists.txt` |
+
+All components follow [Semantic Versioning](https://semver.org/). See [CHANGELOG.md](CHANGELOG.md) for release notes and [docs/VERSIONING.md](docs/VERSIONING.md) for how to bump and tag versions.
+
+## Roadmap
+
+### v0.1.0 (released)
+
+- [x] Base project structure (CMake, `app/`, `src/ths/`, presets)
+- [x] THS sensor library — instance pool, create/destroy, temperature & humidity reads
+- [x] Application integration — init sensor, sample readings, cleanup (`app/app.c`)
+- [x] Unit tests — `tests/ths_unit_tests.cpp` (create/destroy lifecycle)
+- [x] Build Project Manager (`bpm` 0.1.0) and `scripts/bpm_installer.sh`
+- [x] Docker base image, `docker-compose`, and GitHub Actions CI
+- [x] Developer docs — bpm, CMake, Docker, versioning tutorial
+- [x] `CHANGELOG.md` and IDE support (`.clangd`, `compile_commands.json`)
+- [x] API header comments in `ths.h`
+
+### v0.2.0 (planned)
+
+- [ ] **Static analysis** — integrate a C/C++ analyzer (e.g. `cppcheck`, `clang-tidy`) in local workflow and CI
+- [ ] **Valgrind** — memory and leak checks for `app` and `ths` in Debug builds
+- [ ] **Doxygen documentation** — generated HTML/API docs from `src/ths/` and public headers
+- [ ] Mock sensor improvements and expanded unit tests (readings, error paths)
+- [ ] CI/CD extensions — analyzer and Valgrind jobs in GitHub Actions
+
+## Project structure
+
+```text
 .
-├── app/
-│   ├── app.c
-│   ├── app.h
-├── main.c
+├── app/                      # Application logic (app.c, app.h)
+├── src/ths/                  # THS sensor library (ths.c, ths.h)
+├── bpm/                      # Build Project Manager (Python source)
+│   ├── main.py
+│   └── error_handler.py
+├── docker/
+│   └── Dockerfile.base       # Dev/CI image (toolchain, bpm, entrypoint)
+├── docs/
+│   ├── HowToStart/           # Tutorials (bpm, CMake, Docker)
+│   └── VERSIONING.md         # Version bump and release guide
+├── scripts/
+│   ├── bpm_installer.sh      # Install bpm locally or in Docker
+│   └── entrypoint.sh         # Container entrypoint (CI / dev / test modes)
+├── tests/                    # GoogleTest (ths_unit_tests.cpp)
+├── .github/workflows/
+│   └── ci.yml                # Build image and run tests in Docker
+├── CHANGELOG.md              # Release history
+├── docker-compose.yml
 ├── CMakeLists.txt
-└── CMakePresets.json
+├── CMakePresets.json
+├── main.c
+├── requirements.txt
+└── .dockerignore
 ```
 
-- `app/`: Contains the application logic (init, run, sensor interface)
-- `main.c`: Entry point of the program
-- `CMakeLists.txt`: Build configuration
-- `CMakePresets.json`: Preset build configurations
+| Path | Purpose |
+|------|---------|
+| `app/`, `main.c` | THS firmware application |
+| `src/ths/` | Sensor library (API, instance pool) |
+| `bpm/` | `bpm` CLI source (configure, build, test, clean) |
+| `docker/Dockerfile.base` | Reproducible build environment |
+| `scripts/entrypoint.sh` | Runs CI pipeline or drops into shell |
+| `tests/` | C++ unit tests (Debug preset) |
+| `CHANGELOG.md` | Per-version release notes |
 
-## Building the Project
+## Quick start
 
-This project uses **CMake** and **CMake Presets** for configuration and building. You can build the project with the following steps:
+### Docker (recommended)
 
-### Prerequisites
-
-- [CMake](https://cmake.org/) (version 3.20 or newer recommended)
-- A C compiler (e.g., gcc, clang)
-
-
-
-## Building with Docker (Recommended)
-
-For a fast and reproducible setup, it is recommended to build and run the project using Docker. This avoids the need to install build tools and dependencies directly on your system.
-
-### 1. Build the Docker image
+Build the base image:
 
 ```sh
-docker build -t ths-project .
+docker build -t ths-project-dev -f docker/Dockerfile.base .
 ```
 
-### 2. Build and run the application inside Docker
-
-You can use the following command to build (and run) within a container:
+Interactive development shell (repo mounted at `/ths-project`):
 
 ```sh
-docker run --rm -it -v $(pwd):/src -w /src ths-project
+docker compose --profile dev up -d
+docker compose exec dev bash
+# inside container:
+bpm --project THS --config Debug --build Debug
+./build/Debug/app
 ```
 
-This assumes your `Dockerfile` sets up CMake and a C compiler. Adjust paths as needed.
+Run the debug test workflow (configure, build, test with `bpm`):
 
----
+```sh
+docker compose --profile test run --rm tester
+```
 
-## Alternative: Using bpm or CMake Directly
+See [docs/HowToStart/docker.md](./docs/HowToStart/docker.md) for details, caching, and CI.
 
-If you prefer working outside Docker, you can build the project directly:
+### Local build with `bpm`
 
-- Using [bpm (Build Project Manager)](./docs/HowToStart/bpm.md):  
-  Run the Python-based CLI tool for configuration and building.
-- Using plain [CMake](./docs/HowToStart/cmake.md):  
-  Invoke standard CMake presets and commands as documented.
+Install `bpm` once:
 
-See the [HowToStart](./docs/HowToStart/) directory for step-by-step instructions on both methods.
+```sh
+bash scripts/bpm_installer.sh
+```
 
+Configure, build, and test:
 
+```sh
+bpm --project THS --config Debug --build Debug --test Debug
+```
+
+See [docs/HowToStart/bpm.md](./docs/HowToStart/bpm.md).
+
+### CMake directly
+
+```sh
+cmake --preset Debug
+cmake --build --preset Debug
+ctest --test-dir build/Debug --output-on-failure
+```
+
+See [docs/HowToStart/cmake.md](./docs/HowToStart/cmake.md).
+
+## CI/CD
+
+On push/PR to `master` or `develop`, GitHub Actions (`.github/workflows/ci.yml`):
+
+1. Builds `docker/Dockerfile.base` as `ths-test`
+2. Runs the container with `CI=true` and `TARGET_PROJECT=THS`
+3. The entrypoint runs `bpm` (Release): configure → build → test
+
+## Documentation
+
+| Guide | Description |
+|-------|-------------|
+| [Versioning](./docs/VERSIONING.md) | Step-by-step guide to bump, tag, and release versions |
+| [Changelog](./CHANGELOG.md) | Release history and notable changes |
+| [bpm](./docs/HowToStart/bpm.md) | Install and use Build Project Manager |
+| [CMake](./docs/HowToStart/cmake.md) | Presets, build, and tests without `bpm` |
+| [Docker](./docs/HowToStart/docker.md) | Images, Compose profiles, entrypoint, CI |
 
 ## License
 
-This project is licensed under the [MIT License](./LICENSE). Please read the LICENSE file for details.
-
-
-
-
+[MIT License](./LICENSE)
