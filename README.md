@@ -2,49 +2,79 @@
 
 Firmware and tooling for the THS project: CMake-based C application, unit tests (GoogleTest), **Build Project Manager (`bpm`)**, and Docker-based dev/CI workflows.
 
+**Current release:** [v0.1.0](CHANGELOG.md#010---2026-05-27)
+
+## Version summary
+
+| Component | Version | Location |
+|-----------|---------|----------|
+| Firmware (`app`) | 0.1.0 | `CMakeLists.txt` |
+| THS library | 0.1.0 | `src/ths/CMakeLists.txt` |
+| bpm (Build Project Manager) | 0.1.0 | `bpm/main.py` |
+| Test suite | 0.1.0 | `tests/CMakeLists.txt` |
+
+All components follow [Semantic Versioning](https://semver.org/). See [CHANGELOG.md](CHANGELOG.md) for release notes and [docs/VERSIONING.md](docs/VERSIONING.md) for how to bump and tag versions.
+
 ## Roadmap
 
-- [x] Base project structure (CMake, `app/`, presets)
-- [x] Build Project Manager (`bpm`) and installer
+### v0.1.0 (released)
+
+- [x] Base project structure (CMake, `app/`, `src/ths/`, presets)
+- [x] THS sensor library — instance pool, create/destroy, temperature & humidity reads
+- [x] Application integration — init sensor, sample readings, cleanup (`app/app.c`)
+- [x] Unit tests — `tests/ths_unit_tests.cpp` (create/destroy lifecycle)
+- [x] Build Project Manager (`bpm` 0.1.0) and `scripts/bpm_installer.sh`
 - [x] Docker base image, `docker-compose`, and GitHub Actions CI
-- [x] Unit test scaffold (GoogleTest via CMake `FetchContent`)
-- [ ] Mock temperature and humidity sensor module
-- [ ] Application scenario (readings to stdout)
-- [ ] Expanded sensor and application tests
+- [x] Developer docs — bpm, CMake, Docker, versioning tutorial
+- [x] `CHANGELOG.md` and IDE support (`.clangd`, `compile_commands.json`)
+- [x] API header comments in `ths.h`
+
+### v0.2.0 (planned)
+
+- [ ] **Static analysis** — integrate a C/C++ analyzer (e.g. `cppcheck`, `clang-tidy`) in local workflow and CI
+- [ ] **Valgrind** — memory and leak checks for `app` and `ths` in Debug builds
+- [ ] **Doxygen documentation** — generated HTML/API docs from `src/ths/` and public headers
+- [ ] Mock sensor improvements and expanded unit tests (readings, error paths)
+- [ ] CI/CD extensions — analyzer and Valgrind jobs in GitHub Actions
 
 ## Project structure
 
 ```text
 .
 ├── app/                      # Application logic (app.c, app.h)
+├── src/ths/                  # THS sensor library (ths.c, ths.h)
 ├── bpm/                      # Build Project Manager (Python source)
 │   ├── main.py
 │   └── error_handler.py
 ├── docker/
 │   └── Dockerfile.base       # Dev/CI image (toolchain, bpm, entrypoint)
 ├── docs/
-│   └── HowToStart/           # Tutorials (bpm, CMake, Docker)
+│   ├── HowToStart/           # Tutorials (bpm, CMake, Docker)
+│   └── VERSIONING.md         # Version bump and release guide
 ├── scripts/
 │   ├── bpm_installer.sh      # Install bpm locally or in Docker
 │   └── entrypoint.sh         # Container entrypoint (CI / dev / test modes)
-├── tests/                    # GoogleTest targets (enabled in Debug preset)
+├── tests/                    # GoogleTest (ths_unit_tests.cpp)
 ├── .github/workflows/
 │   └── ci.yml                # Build image and run tests in Docker
-├── docker-compose.yml        # Local dev and test profiles
+├── CHANGELOG.md              # Release history
+├── docker-compose.yml
 ├── CMakeLists.txt
 ├── CMakePresets.json
 ├── main.c
-├── requirements.txt          # Python deps for bpm / PyInstaller
+├── requirements.txt
 └── .dockerignore
 ```
 
 | Path | Purpose |
 |------|---------|
 | `app/`, `main.c` | THS firmware application |
+| `src/ths/` | Sensor library (API, instance pool) |
 | `bpm/` | `bpm` CLI source (configure, build, test, clean) |
 | `docker/Dockerfile.base` | Reproducible build environment |
 | `scripts/entrypoint.sh` | Runs CI pipeline or drops into shell |
 | `tests/` | C++ unit tests (Debug preset) |
+| `CHANGELOG.md` | Per-version release notes |
 
 ## Quick start
 
