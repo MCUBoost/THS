@@ -7,13 +7,55 @@
 extern "C" {
 #endif
 
+/**
+ * @brief Opaque pointer to a Temperature-Humidity Sensor instance.
+ */
 typedef struct ths *ths_t;
 
+/**
+ * @brief Maximum number of THS instances supported.
+ */
 #define THS_MAX_INSTANCES 3
 
+/**
+ * @brief Create a new THS instance.
+ *
+ * This function allocates and initializes a new temperature-humidity sensor instance.
+ * Only a maximum of @ref THS_MAX_INSTANCES can be created at a time.
+ *
+ * @return ths_t Handle to the created THS instance, or NULL if the limit has been reached.
+ */
 ths_t ths_create(void);
+
+/**
+ * @brief Destroy a THS instance.
+ *
+ * This function deinitializes the given THS instance and releases its resources.
+ *
+ * @param[in,out] self Pointer to the THS instance handle to destroy. Will be set to NULL on return.
+ */
 void ths_destroy(ths_t *self);
+
+/**
+ * @brief Get the temperature value from the sensor.
+ *
+ * This function reads and returns the temperature value for the specified THS instance.
+ * If the instance is not initialized or invalid, a negative error code will be returned.
+ *
+ * @param[in] self Handle to the THS instance.
+ * @return int Temperature value, or negative error code on failure.
+ */
 int ths_get_temperature(ths_t self);
+
+/**
+ * @brief Get the humidity value from the sensor.
+ *
+ * This function reads and returns the humidity value for the specified THS instance.
+ * If the instance is not initialized or invalid, a negative error code will be returned.
+ *
+ * @param[in] self Handle to the THS instance.
+ * @return int Humidity value, or negative error code on failure.
+ */
 int ths_get_humidity(ths_t self);
 
 #ifdef __cplusplus

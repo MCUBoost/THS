@@ -172,21 +172,23 @@ bpm --version
 
 ---
 
-## Step 6: Write a changelog entry (optional)
+## Step 6: Write a changelog entry
 
-Create or edit `CHANGELOG.md` at the repo root:
+Edit **`CHANGELOG.md`** at the repo root (see [Keep a Changelog](https://keepachangelog.com/) format).
+
+Add under `[Unreleased]` while developing, then rename to a version section on release:
 
 ```markdown
-## [1.0.1] - 2026-05-21
+## [0.2.1] - 2026-05-28
 
 ### Fixed
 - THS temperature read returns correct value after init
 
 ### Changed
-- ths library 0.1.0 → 0.1.1
+- ths library 0.2.0 → 0.2.1
 ```
 
-One section per release. Match the Git tag name (without `v` in the heading is fine: `[1.0.1]` for tag `v1.0.1`).
+On release, move items from `[Unreleased]` into the new version block and update the comparison links at the bottom of `CHANGELOG.md`.
 
 ---
 

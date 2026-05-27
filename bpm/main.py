@@ -166,7 +166,7 @@ def create_cli_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--version",
         action="version",
-        version="Build Project Manager 1.1",
+        version="Build Project Manager 0.1.0",
         help="Show version information and exit"
     )
 

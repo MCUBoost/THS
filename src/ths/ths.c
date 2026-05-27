@@ -28,7 +28,7 @@ static int read_sensor_temperature(void)
 }
 static int read_sensor_humidity(void)
 {
-    return rand() % 100;
+    return (rand() % 100) + 1;
 }
 
 ths_t ths_create(void)

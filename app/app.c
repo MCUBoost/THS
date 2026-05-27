@@ -1,5 +1,8 @@
 #include "app.h"
+#include "ths.h"
 #include <stdlib.h>
+#include <stdio.h>
+#include <unistd.h>
 
 ths_t ths = NULL;
 void app_init(void)
@@ -16,10 +19,14 @@ void app_init(void)
 void app_run(void)
 {
     printf("App running\n");
-    while (1) {
+    int iterations = 5;
+    while (iterations--) {
         int temperature = ths_get_temperature(ths);
         int humidity = ths_get_humidity(ths);
         printf("Temperature: %d, Humidity: %d\n", temperature, humidity);
-        sleep(5);
+        sleep(2);
     }
+    printf("App finished\n");
+    ths_destroy(&ths);
+    printf("THS instance destroyed\n");
 }
