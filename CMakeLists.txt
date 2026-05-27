@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(app VERSION 1.0.0 LANGUAGES C)
+project(app VERSION 0.1.0 LANGUAGES C)
 
 include_directories(src/ths)
 add_subdirectory(src/ths)

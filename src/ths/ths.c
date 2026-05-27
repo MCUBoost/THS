@@ -2,7 +2,7 @@
 #include <string.h>
 #include <stdlib.h>
 
-#define THS_MAX_INSTANCES 3
+
 typedef enum{
     THS_NO_ERROR = 0,
     THS_ERROR_CODE_INVALID_ARGUMENT = -1,
@@ -45,14 +45,15 @@ ths_t ths_create(void)
     return &ths_instance_list[index];
 }
 
-void ths_destroy(ths_t self)
+void ths_destroy(ths_t *self)
 {
-    if (self == NULL) {
+    if (*self == NULL) {
         return;
     }
-    self->in_use = 0;
-    self->temperature = 0;
-    self->humidity = 0;
+    (*self)->in_use = 0;
+    (*self)->temperature = 0;
+    (*self)->humidity = 0;
+    *self = NULL;
 }
 
 int ths_get_temperature(ths_t self)
