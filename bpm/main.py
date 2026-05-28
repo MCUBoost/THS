@@ -9,15 +9,18 @@ This tool provides a consistent interface for local builds and CI/CD workflows.
 Usage examples:
     bpm --config Debug
     bpm --build Release
-    bpm --project IoT --config Debug --build Debug
-    bpm --test Unit
+    bpm --project THS --config Debug --build Debug
+    bpm --test Debug
     bpm --project THS --check Debug
+    bpm --analyze Debug
+    bpm --memcheck Debug
     bpm --version
 
 Key Features:
     • Configure CMake projects using presets
     • Build project targets
-    • Run unit tests or coverage tests
+    • Run unit tests
+    • Run quality checks (cppcheck, clang analyzer, valgrind)
     • Centralized logging via custom Log() handler
 """
 
@@ -332,19 +335,19 @@ def create_cli_parser() -> argparse.ArgumentParser:
         "--check",
         type=str,
         choices=["Debug", "Release"],
-        help="Run cppcheck, clang static analyzer, and valgrind checks"
+        help="Run cppcheck static analysis checks"
     )
     parser.add_argument(
         "--analyze",
         type=str,
         choices=["Debug", "Release"],
-        help="Run cppcheck, clang static analyzer, and valgrind checks"
+        help="Run clang static analyzer checks"
     )
     parser.add_argument(
         "--memcheck",
         type=str,
         choices=["Debug", "Release"],
-        help="Run cppcheck, clang static analyzer, and valgrind checks"
+        help="Run valgrind memory checks on THS_tests"
     )
 
     return parser

@@ -1,6 +1,6 @@
 # Build Project Manager (`bpm`)
 
-`bpm` is the THS command-line tool for configuring, building, testing, and cleaning CMake projects. Source lives in `bpm/` (`main.py`, `error_handler.py`).
+`bpm` is the THS command-line tool for configuring, building, testing, and quality checks (`cppcheck`, `clang --analyze`, `valgrind`). Source lives in `bpm/` (`main.py`, `error_handler.py`).
 
 ## Install `bpm`
 
@@ -34,6 +34,23 @@ BPM_INSTALL_USER=1 BPM_INSTALL_DIR=/path/to/bin bash scripts/bpm_installer.sh
 
 Inside `docker/Dockerfile.base`, the installer runs automatically during image build.
 
+## Install quality-check tools
+
+On Ubuntu/WSL:
+
+```sh
+sudo apt-get update
+sudo apt-get install -y cppcheck clang valgrind
+```
+
+Verify:
+
+```sh
+cppcheck --version
+clang --version
+valgrind --version
+```
+
 ### Manual install
 
 ```sh
@@ -54,6 +71,9 @@ sudo install -m 755 dist/bpm /usr/local/bin/bpm
 | `--test Debug\|Release` | Run `ctest` in `build/<preset>` |
 | `--clean Debug\|Release` | Run `cmake --build --target clean` |
 | `--remove Debug\|Release` | Remove `build/<preset>` |
+| `--check Debug\|Release` | Run `cppcheck` static checks |
+| `--analyze Debug\|Release` | Run `clang --analyze` static checks |
+| `--memcheck Debug\|Release` | Run `valgrind` on `build/<preset>/tests/THS_tests` |
 | `--version` | Print version |
 
 ### Examples
@@ -68,6 +88,13 @@ bpm --project THS --config Debug --build Debug
 # Run unit tests (requires Debug configure; tests enabled in preset)
 bpm --project THS --config Debug --build Debug --test Debug
 
+# Run static checks
+bpm --check Debug
+bpm --analyze Debug
+
+# Run memory checks on test binary
+bpm --memcheck Debug
+
 # Clean or remove build tree
 bpm --clean Debug
 bpm --remove Debug
@@ -76,8 +103,41 @@ bpm --remove Debug
 Expected version string:
 
 ```text
-Build Project Manager 1.1
+Build Project Manager 0.2.0
 ```
+
+## Run checks directly (without `bpm`)
+
+From project root:
+
+```sh
+# cppcheck
+cppcheck --enable=warning,style,performance,portability --std=c11 --error-exitcode=1 \
+  -I app -I src/ths main.c app/app.c src/ths/ths.c
+
+# clang static analyzer
+clang --analyze -std=c11 -I app -I src/ths main.c
+clang --analyze -std=c11 -I app -I src/ths app/app.c
+clang --analyze -std=c11 -I app -I src/ths src/ths/ths.c
+
+# valgrind (after Debug build/tests)
+valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes --error-exitcode=1 \
+  build/Debug/tests/THS_tests
+```
+
+If `valgrind.supp` exists at repo root, use:
+
+```sh
+valgrind --suppressions=valgrind.supp ...
+```
+
+## Best practices
+
+- Run `--check` and `--analyze` early (fast feedback), then `--memcheck` before merge.
+- Prefer `Debug` preset for `--memcheck` so symbols are available in reports.
+- Keep `valgrind.supp` minimal; suppress only known external noise, not project leaks.
+- In CI, split these into separate jobs so failures are easy to triage.
+- Re-run `bpm --project THS --config Debug --build Debug --test Debug` after fixing analyzer findings.
 
 ## Python virtual environment (development)
 

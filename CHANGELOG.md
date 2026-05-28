@@ -9,7 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `bpm` quality commands: `--check`, `--analyze`, and `--memcheck`
+- Documentation for installing/using `cppcheck`, `clang --analyze`, and `valgrind`
+
 ### Changed
+
+- `bpm --help` descriptions updated to clarify each quality command
 
 ### Fixed
 
