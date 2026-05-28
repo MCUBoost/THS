@@ -118,6 +118,17 @@ Configure, build, and test:
 bpm --project THS --config Debug --build Debug --test Debug
 ```
 
+Quality checks:
+
+```sh
+# install tools once
+sudo apt-get update && sudo apt-get install -y cppcheck clang valgrind
+
+bpm --check Debug
+bpm --analyze Debug
+bpm --memcheck Debug
+```
+
 See [docs/HowToStart/bpm.md](./docs/HowToStart/bpm.md).
 
 ### CMake directly

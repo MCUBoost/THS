@@ -15,6 +15,6 @@ services:
       context: .
       dockerfile: docker/Dockerfile.base
     volumes:
-      - .:/app
+      - .:/ths-project
     command: --debug-test
     profiles: ["test"]

@@ -9,14 +9,18 @@ This tool provides a consistent interface for local builds and CI/CD workflows.
 Usage examples:
     bpm --config Debug
     bpm --build Release
-    bpm --project IoT --config Debug --build Debug
-    bpm --test Unit
+    bpm --project THS --config Debug --build Debug
+    bpm --test Debug
+    bpm --project THS --check Debug
+    bpm --analyze Debug
+    bpm --memcheck Debug
     bpm --version
 
 Key Features:
     • Configure CMake projects using presets
     • Build project targets
-    • Run unit tests or coverage tests
+    • Run unit tests
+    • Run quality checks (cppcheck, clang analyzer, valgrind)
     • Centralized logging via custom Log() handler
 """
 
@@ -25,6 +29,7 @@ import argparse
 import subprocess
 import shlex
 import sys
+import shutil
 from pathlib import Path
 from typing import Optional, List, Dict
 
@@ -150,6 +155,121 @@ def test_project(build_type: str) -> bool:
 
     log.success("Test completed successfully.")
     return True
+
+
+def _require_tool(tool_name: str) -> bool:
+    if shutil.which(tool_name) is None:
+        log.error(f"Required tool not found: {tool_name}")
+        return False
+    return True
+
+
+def _detect_project_root() -> Path:
+    """
+    Resolve project root from current working directory first.
+    Works reliably for both source runs and PyInstaller binaries.
+    """
+    cwd = Path.cwd().resolve()
+
+    for candidate in [cwd, *cwd.parents]:
+        if (candidate / "CMakeLists.txt").exists() and (candidate / "src" / "ths").exists():
+            return candidate
+
+    source_guess = Path(__file__).resolve().parent.parent
+    if (source_guess / "CMakeLists.txt").exists():
+        return source_guess
+
+    return cwd
+
+
+def check_project(build_type: str) -> bool:
+    """
+    Run static and runtime checks: cppcheck, clang --analyze, and valgrind.
+    """
+    project_root = _detect_project_root()
+    log.info(f"Project root: {project_root}")
+
+    for tool in ["cppcheck", "clang", "valgrind"]:
+        if not _require_tool(tool):
+            return False
+
+    log.info("Running cppcheck...")
+    cppcheck_cmd = [
+        "cppcheck",
+        "--enable=warning,style,performance,portability",
+        "--std=c11",
+        "--error-exitcode=1",
+        "--inline-suppr",
+        "-I", str(project_root / "app"),
+        "-I", str(project_root / "src" / "ths"),
+        str(project_root / "main.c"),
+        str(project_root / "app" / "app.c"),
+        str(project_root / "src" / "ths" / "ths.c"),
+    ]
+    if _run(cppcheck_cmd, cwd=project_root) != 0:
+        log.error("cppcheck failed.")
+        return False
+    log.success("cppcheck passed.")    
+    return True
+
+def analyze_project(build_type: str) -> bool:
+    """
+    Run clang static analysis.
+    """
+    log.info(f"Analyzing project with configuration '{build_type}'...")
+    project_root = _detect_project_root()
+    include_args = [
+        "-I", str(project_root / "app"),
+        "-I", str(project_root / "src" / "ths"),
+    ]
+    for source in [
+        project_root / "main.c",
+        project_root / "app" / "app.c",
+        project_root / "src" / "ths" / "ths.c",
+    ]:
+        clang_cmd = [
+            "clang",
+            "--analyze",
+            "-std=c11",
+            *include_args,
+            str(source),
+        ]
+        if _run(clang_cmd, cwd=project_root) != 0:
+            log.error(f"clang static analysis failed for {source.name}.")
+            return False
+    log.success("clang static analysis passed.")
+    return True
+
+def memcheck_project(build_type: str) -> bool:
+    """
+    Run valgrind memory checks.
+    """
+    log.info(f"Memchecking project with configuration '{build_type}'...")
+    project_root = _detect_project_root()
+    test_binary = project_root / "build" / build_type / "tests" / "THS_tests"
+    if not test_binary.exists():
+        log.error(f"Test binary not found: {test_binary}")
+        log.error("Run with a configuration that builds tests (e.g., Debug).")
+        return False
+
+    valgrind_cmd = [
+        "valgrind",
+        "--leak-check=full",
+        "--show-leak-kinds=all",
+        "--track-origins=yes",
+        "--error-exitcode=1",
+    ]
+    suppression_file = project_root / "valgrind.supp"
+    if suppression_file.exists():
+        valgrind_cmd.append(f"--suppressions={suppression_file}")
+    valgrind_cmd.append(str(test_binary))
+
+    if _run(valgrind_cmd, cwd=project_root) != 0:
+        log.error("valgrind checks failed.")
+        return False
+    log.success("valgrind checks passed.")
+    return True
+
 # --------------------------------------------------------------------------- #
 # CLI Initialization
 # --------------------------------------------------------------------------- #
@@ -166,7 +286,7 @@ def create_cli_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--version",
         action="version",
-        version="Build Project Manager 0.1.0",
+        version="Build Project Manager 0.2.0",
         help="Show version information and exit"
     )
 
@@ -211,6 +331,24 @@ def create_cli_parser() -> argparse.ArgumentParser:
         choices=["Debug", "Release"],
         help="Test the project using the specified build type"
     )
+    parser.add_argument(
+        "--check",
+        type=str,
+        choices=["Debug", "Release"],
+        help="Run cppcheck static analysis checks"
+    )
+    parser.add_argument(
+        "--analyze",
+        type=str,
+        choices=["Debug", "Release"],
+        help="Run clang static analyzer checks"
+    )
+    parser.add_argument(
+        "--memcheck",
+        type=str,
+        choices=["Debug", "Release"],
+        help="Run valgrind memory checks on THS_tests"
+    )
 
     return parser
 
@@ -225,29 +363,45 @@ def main(argv: Optional[List[str]] = None) -> int:
     """
     parser = create_cli_parser()
     args = parser.parse_args(argv)
-
+    
+    
+    if args.clean:
+        if not clean_project(args.clean):
+            return 1
+    
+    if args.remove:
+        if not remove_project(args.remove):
+            return 1
+    
+    if args.check:
+        if not check_project(args.check):
+            return 1
     # Run configuration
     if args.config:
         if not args.project:
             log.error("You must specify --project when using --config.")
             return 1
 
-        ok = configure_project(args.config, args.project)
-        if not ok:
+        if not configure_project(args.config, args.project):
             return 1
 
+    if args.analyze:
+        if not analyze_project(args.analyze):
+            return 1
+
+        
     # Run build
     if args.build:
         if not build_project(args.build):
             return 1
-    if args.clean:
-        if not clean_project(args.clean):
-            return 1
-    if args.remove:
-        if not remove_project(args.remove):
-            return 1
+
+ 
     if args.test:
         if not test_project(args.test):
+            return 1
+
+    if args.memcheck:
+        if not memcheck_project(args.memcheck):
             return 1
 
     return 0

@@ -7,6 +7,14 @@
 - [CMake](https://cmake.org/) 3.22+ (see `cmake_minimum_required` in `CMakePresets.json`)
 - A C/C++ compiler (gcc, clang)
 - For tests: C++ compiler for GoogleTest (Debug preset)
+- Optional quality tools: `cppcheck`, `clang`, `valgrind`
+
+Install optional quality tools on Ubuntu/WSL:
+
+```sh
+sudo apt-get update
+sudo apt-get install -y cppcheck clang valgrind
+```
 
 ## Presets
 
@@ -61,7 +69,38 @@ Or with `bpm`:
 bpm --project THS --config Debug --build Debug --test Debug
 ```
 
-Test sources: `tests/test.cpp`, `tests/CMakeLists.txt`.
+Test sources: `tests/ths_unit_tests.cpp`, `tests/CMakeLists.txt`.
+
+## Static analysis and memory checks (direct)
+
+After configuring/building Debug:
+
+```sh
+cmake --preset Debug
+cmake --build --preset Debug
+```
+
+Run checks manually:
+
+```sh
+cppcheck --enable=warning,style,performance,portability --std=c11 --error-exitcode=1 \
+  -I app -I src/ths main.c app/app.c src/ths/ths.c
+
+clang --analyze -std=c11 -I app -I src/ths main.c
+clang --analyze -std=c11 -I app -I src/ths app/app.c
+clang --analyze -std=c11 -I app -I src/ths src/ths/ths.c
+
+valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes --error-exitcode=1 \
+  build/Debug/tests/THS_tests
+```
+
+Or use `bpm` wrappers:
+
+```sh
+bpm --check Debug
+bpm --analyze Debug
+bpm --memcheck Debug
+```
 
 ## Clean build directory
 
@@ -86,4 +125,7 @@ rm -rf build/Debug
 | Configure | `cmake --preset Debug` |
 | Build | `cmake --build --preset Debug` |
 | Test | `ctest --test-dir build/Debug --output-on-failure` |
-| All-in-one (tool) | `bpm --project THS --config Debug --build Debug --test Debug` |
+| cppcheck (tool) | `bpm --check Debug` |
+| clang analyzer (tool) | `bpm --analyze Debug` |
+| valgrind (tool) | `bpm --memcheck Debug` |
+| Build+Test (tool) | `bpm --project THS --config Debug --build Debug --test Debug` |
