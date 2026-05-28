@@ -206,9 +206,15 @@ def check_project(build_type: str) -> bool:
     if _run(cppcheck_cmd, cwd=project_root) != 0:
         log.error("cppcheck failed.")
         return False
-    log.success("cppcheck passed.")
+    log.success("cppcheck passed.")    
+    return True
 
-    log.info("Running clang static analysis...")
+def analyze_project(build_type: str) -> bool:
+    """
+    Run clang static analysis.
+    """
+    log.info(f"Analyzing project with configuration '{build_type}'...")
+    project_root = _detect_project_root()
     include_args = [
         "-I", str(project_root / "app"),
         "-I", str(project_root / "src" / "ths"),
@@ -229,8 +235,14 @@ def check_project(build_type: str) -> bool:
             log.error(f"clang static analysis failed for {source.name}.")
             return False
     log.success("clang static analysis passed.")
+    return True
 
-    log.info("Running valgrind on THS tests...")
+def memcheck_project(build_type: str) -> bool:
+    """
+    Run valgrind memory checks.
+    """
+    log.info(f"Memchecking project with configuration '{build_type}'...")
+    project_root = _detect_project_root()
     test_binary = project_root / "build" / build_type / "tests" / "THS_tests"
     if not test_binary.exists():
         log.error(f"Test binary not found: {test_binary}")
@@ -254,6 +266,7 @@ def check_project(build_type: str) -> bool:
         return False
     log.success("valgrind checks passed.")
     return True
+
 # --------------------------------------------------------------------------- #
 # CLI Initialization
 # --------------------------------------------------------------------------- #
@@ -321,6 +334,18 @@ def create_cli_parser() -> argparse.ArgumentParser:
         choices=["Debug", "Release"],
         help="Run cppcheck, clang static analyzer, and valgrind checks"
     )
+    parser.add_argument(
+        "--analyze",
+        type=str,
+        choices=["Debug", "Release"],
+        help="Run cppcheck, clang static analyzer, and valgrind checks"
+    )
+    parser.add_argument(
+        "--memcheck",
+        type=str,
+        choices=["Debug", "Release"],
+        help="Run cppcheck, clang static analyzer, and valgrind checks"
+    )
 
     return parser
 
@@ -335,32 +360,45 @@ def main(argv: Optional[List[str]] = None) -> int:
     """
     parser = create_cli_parser()
     args = parser.parse_args(argv)
-
+    
+    
+    if args.clean:
+        if not clean_project(args.clean):
+            return 1
+    
+    if args.remove:
+        if not remove_project(args.remove):
+            return 1
+    
+    if args.check:
+        if not check_project(args.check):
+            return 1
     # Run configuration
     if args.config:
         if not args.project:
             log.error("You must specify --project when using --config.")
             return 1
 
-        ok = configure_project(args.config, args.project)
-        if not ok:
+        if not configure_project(args.config, args.project):
             return 1
 
+    if args.analyze:
+        if not analyze_project(args.analyze):
+            return 1
+
+        
     # Run build
     if args.build:
         if not build_project(args.build):
             return 1
-    if args.clean:
-        if not clean_project(args.clean):
-            return 1
-    if args.remove:
-        if not remove_project(args.remove):
-            return 1
+
+ 
     if args.test:
         if not test_project(args.test):
             return 1
-    if args.check:
-        if not check_project(args.check):
+
+    if args.memcheck:
+        if not memcheck_project(args.memcheck):
             return 1
 
     return 0
