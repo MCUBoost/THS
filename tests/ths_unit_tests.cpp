@@ -1,6 +1,14 @@
+/**
+ * @file ths_unit_tests.cpp
+ * @author Your Name <your.email@example.com>
+ * @brief Unit tests for the Temperature and Humidity Sensor (THS) library.
+ *
+ * Contains the unit tests for the THS library functions.
+ */
+
+
 #include <gtest/gtest.h>
 
-#include <vector>
 
 #include "ths.h"
 

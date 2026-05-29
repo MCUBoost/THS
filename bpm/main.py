@@ -14,6 +14,7 @@ Usage examples:
     bpm --project THS --check Debug
     bpm --analyze Debug
     bpm --memcheck Debug
+    bpm --doc Debug
     bpm --version
 
 Key Features:
@@ -21,6 +22,7 @@ Key Features:
     • Build project targets
     • Run unit tests
     • Run quality checks (cppcheck, clang analyzer, valgrind)
+    • Generate Doxygen HTML and PDF documentation
     • Centralized logging via custom Log() handler
 """
 
@@ -30,6 +32,7 @@ import subprocess
 import shlex
 import sys
 import shutil
+import webbrowser
 from pathlib import Path
 from typing import Optional, List, Dict
 
@@ -270,6 +273,41 @@ def memcheck_project(build_type: str) -> bool:
     log.success("valgrind checks passed.")
     return True
 
+def generate_documentation(build_type: str) -> bool:
+    """
+    Generate HTML and PDF documentation (Doxygen + non-interactive pdflatex).
+    """
+    log.info("Generating documentation (Doxygen HTML + PDF)...")
+    project_root = _detect_project_root()
+
+    if not _require_tool("doxygen"):
+        return False
+
+    if _run(["doxygen", "Doxyfile"], cwd=project_root) != 0:
+        log.error("doxygen failed.")
+        return False
+
+    latex_dir = project_root / "docs" / "doxygen" / "latex"
+    makefile = latex_dir / "Makefile"
+    if makefile.is_file():
+        if not _require_tool("make"):
+            log.warning("make not found; HTML docs generated, PDF skipped.")
+        else:
+            # -interaction=nonstopmode: never wait for keyboard on LaTeX errors
+            latex_cmd = "pdflatex -interaction=nonstopmode -halt-on-error"
+            if _run(
+                ["make", "pdf", f"LATEX_CMD={latex_cmd}"],
+                cwd=latex_dir,
+            ) != 0:
+                log.error(
+                    "PDF build failed (see docs/doxygen/latex/refman.log)."
+                )
+                return False
+            log.success(f"PDF: {latex_dir / 'refman.pdf'}")
+
+    webbrowser.open(project_root / "docs" / "doxygen" / "html" / "index.html")
+    log.success("Documentation generated (HTML; PDF if LaTeX is installed).")
+    return True
 # --------------------------------------------------------------------------- #
 # CLI Initialization
 # --------------------------------------------------------------------------- #
@@ -349,6 +387,13 @@ def create_cli_parser() -> argparse.ArgumentParser:
         choices=["Debug", "Release"],
         help="Run valgrind memory checks on THS_tests"
     )
+    parser.add_argument(
+        "--doc",
+        type=str,
+        choices=["Debug", "Release"],
+        help="Generate Doxygen HTML and PDF from Doxyfile (opens HTML in browser; "
+             "Debug|Release accepted for CLI consistency, same doc output)",
+    )
 
     return parser
 
@@ -403,7 +448,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.memcheck:
         if not memcheck_project(args.memcheck):
             return 1
-
+    if args.doc:
+        if not generate_documentation(args.doc):
+            return 1
+        
     return 0
 
 

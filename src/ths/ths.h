@@ -1,6 +1,13 @@
 #ifndef THS_H
 #define THS_H
 
+/**
+ * @file ths.h
+ * @brief Public C API for the Temperature and Humidity Sensor (THS) library.
+ *
+ * Several instances may coexist up to @ref THS_MAX_INSTANCES.
+ */
+
 #include <stddef.h>
 
 #ifdef __cplusplus

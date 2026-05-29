@@ -9,12 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `bpm --doc` — generate Doxygen HTML and PDF (`docs/doxygen/`), open HTML in browser
+- [Doxygen guide](docs/HowToStart/doxygen.md) — prerequisites, output paths, PDF notes
 - `bpm` quality commands: `--check`, `--analyze`, and `--memcheck`
 - Documentation for installing/using `cppcheck`, `clang --analyze`, and `valgrind`
 
 ### Changed
 
-- `bpm --help` descriptions updated to clarify each quality command
+- `bpm --help` descriptions updated for quality commands and `--doc`
 
 ### Fixed
 
