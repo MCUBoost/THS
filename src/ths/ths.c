@@ -1,3 +1,9 @@
+/**
+ * @file ths.c
+ * @brief Implementation of the Temperature and Humidity Sensor (THS) library.
+ *
+ * Contains the implementation of the THS library functions.
+ */
 #include "ths.h"
 #include <string.h>
 #include <stdlib.h>
