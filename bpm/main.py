@@ -180,7 +180,29 @@ def _detect_project_root() -> Path:
         return source_guess
 
     return cwd
+def _memcheck_binary(project_root: Path, test_binary: Path) -> bool:
+    if not test_binary.exists():
+        log.error(f"Test binary not found: {test_binary}")
+        return False
 
+    valgrind_cmd = [
+        "valgrind",
+        "--leak-check=full",
+        "--show-leak-kinds=all",
+        "--track-origins=yes",
+        "--error-exitcode=1",
+    ]
+    suppression_file = project_root / "valgrind.supp"
+    if suppression_file.exists():
+        valgrind_cmd.append(f"--suppressions={suppression_file}")
+    valgrind_cmd.append(str(test_binary))
+
+    if _run(valgrind_cmd, cwd=project_root) != 0:
+        log.error("valgrind checks failed.")
+        return False
+
+    log.success("valgrind checks passed.")
+    return True
 
 def check_project(build_type: str) -> bool:
     """
@@ -247,27 +269,12 @@ def memcheck_project(build_type: str) -> bool:
     log.info(f"Memchecking project with configuration '{build_type}'...")
     project_root = _detect_project_root()
     test_binary = project_root / "build" / build_type / "tests" / "THS_tests"
-    if not test_binary.exists():
-        log.error(f"Test binary not found: {test_binary}")
-        log.error("Run with a configuration that builds tests (e.g., Debug).")
+    if not _memcheck_binary(project_root, test_binary):
         return False
-
-    valgrind_cmd = [
-        "valgrind",
-        "--leak-check=full",
-        "--show-leak-kinds=all",
-        "--track-origins=yes",
-        "--error-exitcode=1",
-    ]
-    suppression_file = project_root / "valgrind.supp"
-    if suppression_file.exists():
-        valgrind_cmd.append(f"--suppressions={suppression_file}")
-    valgrind_cmd.append(str(test_binary))
-
-    if _run(valgrind_cmd, cwd=project_root) != 0:
-        log.error("valgrind checks failed.")
+    app_binary = project_root / "build" / build_type / "app"
+    if not _memcheck_binary(project_root, app_binary):
         return False
-    log.success("valgrind checks passed.")
+    log.success("Memory checks passed.")
     return True
 
 # --------------------------------------------------------------------------- #
