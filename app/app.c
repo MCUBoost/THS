@@ -1,3 +1,10 @@
+/**
+ * @file app.c
+ * @brief Application implementation for the THS firmware demo.
+ *
+ * Contains the implementation of the application functions.
+ */
+
 #include "app.h"
 #include "ths.h"
 #include <stdlib.h>

@@ -1,6 +1,6 @@
 # Build Project Manager (`bpm`)
 
-`bpm` is the THS command-line tool for configuring, building, testing, and quality checks (`cppcheck`, `clang --analyze`, `valgrind`). Source lives in `bpm/` (`main.py`, `error_handler.py`).
+`bpm` is the THS command-line tool for configuring, building, testing, quality checks (`cppcheck`, `clang --analyze`, `valgrind`), and **Doxygen documentation** (`--doc`). Source lives in `bpm/` (`main.py`, `error_handler.py`).
 
 ## Install `bpm`
 
@@ -51,6 +51,19 @@ clang --version
 valgrind --version
 ```
 
+## Install documentation tools
+
+For `bpm --doc` (Doxygen HTML + PDF):
+
+```sh
+sudo apt-get update
+sudo apt-get install -y doxygen graphviz make
+sudo apt-get install -y texlive-latex-extra texlive-fonts-recommended \
+  texlive-latex-recommended
+```
+
+See [doxygen.md](./doxygen.md) for manual steps, output paths, and PDF troubleshooting.
+
 ### Manual install
 
 ```sh
@@ -74,6 +87,7 @@ sudo install -m 755 dist/bpm /usr/local/bin/bpm
 | `--check Debug\|Release` | Run `cppcheck` static checks |
 | `--analyze Debug\|Release` | Run `clang --analyze` static checks |
 | `--memcheck Debug\|Release` | Run `valgrind` on `build/<preset>/tests/THS_tests` |
+| `--doc Debug\|Release` | Run `doxygen Doxyfile`, build `refman.pdf`, open HTML in browser |
 | `--version` | Print version |
 
 ### Examples
@@ -94,6 +108,9 @@ bpm --analyze Debug
 
 # Run memory checks on test binary
 bpm --memcheck Debug
+
+# Generate Doxygen HTML + PDF (opens index.html)
+bpm --doc Debug
 
 # Clean or remove build tree
 bpm --clean Debug
@@ -138,6 +155,7 @@ valgrind --suppressions=valgrind.supp ...
 - Keep `valgrind.supp` minimal; suppress only known external noise, not project leaks.
 - In CI, split these into separate jobs so failures are easy to triage.
 - Re-run `bpm --project THS --config Debug --build Debug --test Debug` after fixing analyzer findings.
+- Regenerate docs before release tags: `bpm --doc Debug` (see [doxygen.md](./doxygen.md)).
 
 ## Python virtual environment (development)
 
@@ -162,5 +180,6 @@ Rebuild the Docker image if you rely on the bundled `bpm` in the container.
 
 ## See also
 
+- [Doxygen](./doxygen.md) — HTML/PDF output, `Doxyfile`, PDF troubleshooting
 - [Docker](./docker.md) — CI and compose use `bpm` via `scripts/entrypoint.sh`
 - [CMake](./cmake.md) — underlying presets and manual commands

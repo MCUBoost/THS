@@ -100,7 +100,12 @@ docker compose --profile dev build
 
 # Run app binary after build
 docker compose exec dev ./build/Debug/app
+
+# Generate docs (install doxygen + texlive in container first if needed)
+docker compose exec dev bpm --doc Debug
 ```
+
+For Doxygen prerequisites and output paths, see [doxygen.md](./doxygen.md).
 
 ## Future: multi-target images
 

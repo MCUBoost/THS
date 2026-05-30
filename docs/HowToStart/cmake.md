@@ -112,6 +112,16 @@ rm -rf build/Debug
 
 `bpm --clean Debug` and `bpm --remove Debug` wrap these steps.
 
+## Documentation
+
+Generate API and project docs (see [doxygen.md](./doxygen.md)):
+
+```sh
+bpm --doc Debug
+```
+
+Or manually: `doxygen Doxyfile` from the repo root.
+
 ## Notes
 
 - Customize presets in `CMakePresets.json` (cache variables, `binaryDir`, test flags).
@@ -128,4 +138,5 @@ rm -rf build/Debug
 | cppcheck (tool) | `bpm --check Debug` |
 | clang analyzer (tool) | `bpm --analyze Debug` |
 | valgrind (tool) | `bpm --memcheck Debug` |
+| Doxygen HTML+PDF (tool) | `bpm --doc Debug` |
 | Build+Test (tool) | `bpm --project THS --config Debug --build Debug --test Debug` |
