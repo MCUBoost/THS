@@ -4,6 +4,12 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 project(app VERSION 0.1.0 LANGUAGES C)
 
+
+list(APPEND CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/cmake)
+include(compiler_flags)
+
+
+
 include_directories(src/ths)
 add_subdirectory(src/ths)
 
@@ -22,6 +28,12 @@ target_include_directories(${PROJECT_NAME} PRIVATE
 
 target_link_libraries(${PROJECT_NAME} PRIVATE ths)
 
+target_compile_options(${PROJECT_NAME} 
+    PRIVATE
+    $<$<CONFIG:Debug>:${compiler_flags_debug}>
+    $<$<CONFIG:Release>:${compiler_flags_release}>
+    ${compiler_flags_common} 
+)
 
 if(build_tests_enable)
     # add test framework into project
