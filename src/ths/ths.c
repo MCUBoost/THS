@@ -15,30 +15,38 @@ typedef enum{
     THS_ERROR_CODE_NOT_INITIALIZED = -2,
 }ths_error_code_e;
 
-struct ths {
-    int temperature;
-    int humidity;
+struct ths_operations{
+    int (*init)(void* args);
+    int (*deinit)(void* args);
+    int (*read_temperature)(void* args);
+    int (*read_humidity)(void* args);
+};
+
+struct ths {    
     int in_use;
+    struct ths_operations operations;
 };
 
 static struct ths ths_instance_list[THS_MAX_INSTANCES] = {{0}};
 static struct ths const ths_instance_default ={
-    .temperature = 0,
-    .humidity = 0,
-    .in_use = 0
+    .in_use = 0,
+    .operations = {
+        .init = NULL,
+        .deinit = NULL,
+        .read_temperature = NULL,
+        .read_humidity = NULL,
+    }
 };
 
-static int read_sensor_temperature(void)
+ths_t ths_create(ths_interface_t *interface,ths_device_e device)
 {
-    return rand() % 100;
-}
-static int read_sensor_humidity(void)
-{
-    return (rand() % 100) + 1;
-}
+    if (interface == NULL || device >= THS_DEVICE_MAX || device == THS_DEVICE_NONE) {
+        return NULL;
+    }
+    if (interface->transmit == NULL || interface->receive == NULL) {
+        return NULL;
+    }
 
-ths_t ths_create(void)
-{
     size_t index = 0;
     while (index < THS_MAX_INSTANCES && ths_instance_list[index].in_use) {
         index++;
@@ -48,6 +56,8 @@ ths_t ths_create(void)
     }
     memcpy(&ths_instance_list[index], &ths_instance_default, sizeof(struct ths));
     ths_instance_list[index].in_use = 1;
+    ths_instance_list[index].operations = dd_get_operations(dht11);
+
     return &ths_instance_list[index];
 }
 

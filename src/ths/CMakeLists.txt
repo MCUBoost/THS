@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(ths VERSION 0.1.0 LANGUAGES C)
+project(ths VERSION 0.2.0 LANGUAGES C)
 
 add_library(${PROJECT_NAME} STATIC ths.c)
 
