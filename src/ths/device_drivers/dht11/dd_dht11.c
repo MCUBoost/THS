@@ -46,48 +46,84 @@ typedef struct dd_dht11_frame {
 #define DD_DHT11_BIT_1_HIGH_MIN_US          68U
 #define DD_DHT11_BIT_1_HIGH_MAX_US          75U
 
+static ths_status_e prv_init(void *instance, void *args);
+static ths_status_e prv_deinit(void *instance, void *args);
+static ths_status_e prv_read_temperature(void *instance, void *args);
+static ths_status_e prv_read_humidity(void *instance, void *args);
+static ths_error_code_e prv_get_error_code(void *instance);
 
-ths_operations_t const dd_dht11_ops = {
-    .init = dd_dht11_init,
-    .deinit = dd_dht11_deinit,
-    .read_temperature = dd_dht11_read_temperature,
-    .read_humidity = dd_dht11_read_humidity,
-    .get_error_code = dd_dht11_get_error_code,
+ths_operations_t const dht11_operations = {
+    .init = prv_init,
+    .deinit = prv_deinit,
+    .read_temperature = prv_read_temperature,
+    .read_humidity = prv_read_humidity,
+    .get_error_code = prv_get_error_code,
 };
 
+struct dht11_instance {
+    int in_use;
+    ths_error_code_e error_code;
+    ths_connectivity_t *connectivity;
+};
+static struct dht11_instance dht11_instance_list[THS_MAX_INSTANCES] = {{0}};
+static struct dht11_instance const dht11_instance_default ={
+    .in_use = 0,
+    .error_code = THS_ERROR_CODE_NOT_READY,
+    .connectivity = NULL,
+};
 
-static ths_status_e dd_dht11_checksum_is_valid(const dd_dht11_frame_t *frame)
+const ths_operations_t *dd_dht11_get_operations(void)
 {
-    uint8_t checksum = frame->humidity_integral + frame->humidity_decimal + frame->temperature_integral + frame->temperature_decimal;
-    return (checksum == frame->checksum) ? THS_STATUS_OK : THS_STATUS_ERROR;
+    return &dht11_operations;
 }
 
-
-ths_status_e dd_dht11_init(void *args)
+void *dd_dht11_get_instance(ths_connectivity_t *connectivity)
 {
+    size_t index = 0;
+    if (connectivity == NULL || connectivity->transmit == NULL || connectivity->receive == NULL) {
+        return NULL;
+    }
+    while (index < THS_MAX_INSTANCES && dht11_instance_list[index].in_use) {
+        index++;
+    }
+    if (index >= THS_MAX_INSTANCES) {
+        return NULL;
+    }
+    dht11_instance_list[index].connectivity = connectivity;
+    dht11_instance_list[index].in_use = 1;
+    return &dht11_instance_list[index];
+}
+
+ths_status_e prv_init(void *instance, void *args)
+{
+    (void)instance;
     (void)args;
     return THS_STATUS_OK;
 }
 
-ths_status_e dd_dht11_deinit(void *args)
+ths_status_e prv_deinit(void *instance, void *args)
 {
+    (void)instance;
     (void)args;
     return THS_STATUS_OK;
 }
 
-ths_status_e dd_dht11_read_temperature(void *args)
+ths_status_e prv_read_temperature(void *instance, void *args)
 {
+    (void)instance;
     (void)args;
     return THS_STATUS_OK;
 }
 
-ths_status_e dd_dht11_read_humidity(void *args)
+ths_status_e prv_read_humidity(void *instance, void *args)
 {
+    (void)instance;
     (void)args;
     return THS_STATUS_OK;
 }
 
-ths_error_code_e dd_dht11_get_error_code(void)
+ths_error_code_e prv_get_error_code(void *instance)
 {
-    return THS_ERROR_CODE_NOT_READY;
+    struct dht11_instance *dht11_instance = (struct dht11_instance *)instance;
+    return dht11_instance->error_code;
 }

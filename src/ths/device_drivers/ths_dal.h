@@ -12,7 +12,7 @@ extern "C" {
  * @file ths_dal.h
  * @brief Data Abstraction Layer API for device drivers in the THS library.
  *
- * Allows mapping device drivers for specific sensors to the THS interface.
+ * Allows mapping device drivers for specific sensors to the THS connectivity.
  */
 
 
@@ -31,11 +31,11 @@ typedef enum ths_error_code {
 
 
 typedef struct ths_operations {
-    ths_status_e (*init)(void *args);
-    ths_status_e (*deinit)(void *args);
-    ths_status_e (*read_temperature)(void *args);
-    ths_status_e (*read_humidity)(void *args);
-    ths_error_code_e (*get_error_code)(void);
+    ths_status_e (*init)(void *instance, void *args);
+    ths_status_e (*deinit)(void *instance, void *args);
+    ths_status_e (*read_temperature)(void *instance, void *args);
+    ths_status_e (*read_humidity)(void *instance, void *args);
+    ths_error_code_e (*get_error_code)(void *instance);
 } ths_operations_t;
 
 /**
@@ -44,7 +44,9 @@ typedef struct ths_operations {
  * @param device The sensor device type, e.g., THS_DEVICE_DHT11, THS_DEVICE_SHT20.
  * @return Pointer to ths_operations_t struct for the device, or NULL if unsupported.
  */
-const ths_operations_t *dd_get_operations(ths_device_e device);
+const ths_operations_t *dal_ths_get_operations(ths_device_e device);
+
+void *dal_ths_get_instance(ths_connectivity_t *connectivity, ths_device_e device);
 
 #ifdef __cplusplus
 }

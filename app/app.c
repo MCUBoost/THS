@@ -12,10 +12,29 @@
 #include <unistd.h>
 
 ths_t ths = NULL;
+
+int transmit(const void *data_ptr, size_t size)
+{
+    (void)data_ptr;
+    printf("Transmitting %d bytes\n", (int)size);
+    return 0;
+}
+int receive(void *data_ptr, size_t size)
+{
+    (void)data_ptr;
+    printf("Receiving %d bytes\n", (int)size);
+    return 0;
+}
+
+ths_connectivity_t connectivity = {
+    .transmit = transmit,
+    .receive = receive,
+};
+
 void app_init(void)
 {
     printf("App initialized\n");
-    ths = ths_create();
+    ths = ths_create(&connectivity, THS_DEVICE_DHT11);
     if (ths == NULL) {
         printf("Failed to create THS instance\n");
         exit(EXIT_FAILURE);

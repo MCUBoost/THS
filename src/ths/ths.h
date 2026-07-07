@@ -27,7 +27,7 @@ typedef struct ths *ths_t;
 typedef struct{
     int (*transmit)(const void *data_ptr, size_t size);
     int (*receive)(void *data_ptr, size_t size);
-}ths_interface_t;
+}ths_connectivity_t;
 
 typedef enum{
 THS_DEVICE_NONE = 0,
@@ -44,7 +44,7 @@ THS_DEVICE_MAX = 3,
  *
  * @return ths_t Handle to the created THS instance, or NULL if the limit has been reached.
  */
-ths_t ths_create(ths_interface_t *interface,ths_device_e device);
+ths_t ths_create(ths_connectivity_t *connectivity,ths_device_e device);
 
 /**
  * @brief Destroy a THS instance.

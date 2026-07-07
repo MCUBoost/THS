@@ -21,7 +21,7 @@ class THSTest : public ::testing::Test {
 
 TEST_F(THSTest, CreateReturnsNonNull)
 {
-    ths_t handle = ths_create();
+    ths_t handle = ths_create(NULL, THS_DEVICE_DHT11);
     ASSERT_NE(handle, nullptr) << "Failed to create THS instance";
     ths_destroy(&handle);
     EXPECT_EQ(handle, nullptr) << "Failed to destroy THS instance";
@@ -36,7 +36,7 @@ TEST_F(THSTest, DestroyNullHandleIsSafe)
 
 TEST_F(THSTest, DestroyNullifiesHandle)
 {
-    ths_t handle = ths_create();
+    ths_t handle = ths_create(NULL, THS_DEVICE_DHT11);
     ASSERT_NE(handle, nullptr) << "Failed to create THS instance";
 
     ths_destroy(&handle);
@@ -45,8 +45,8 @@ TEST_F(THSTest, DestroyNullifiesHandle)
 
 TEST_F(THSTest, CreateReturnsDistinctInstances)
 {
-    ths_t first = ths_create();
-    ths_t second = ths_create();
+    ths_t first = ths_create(NULL, THS_DEVICE_DHT11);
+    ths_t second = ths_create(NULL, THS_DEVICE_DHT11);
     ASSERT_NE(first, nullptr) << "Failed to create first THS instance";
     ASSERT_NE(second, nullptr) << "Failed to create second THS instance";
     EXPECT_NE(first, second) << "First and second THS instances are the same";
@@ -64,13 +64,13 @@ TEST_F(THSTest, CreateAfterDestroyReusesSlot)
     ths_t handles[THS_MAX_INSTANCES] = {};
 
     for (int i = 0; i < THS_MAX_INSTANCES; ++i) {
-        handles[i] = ths_create();
+        handles[i] = ths_create(NULL, THS_DEVICE_DHT11);
         ASSERT_NE(handles[i], nullptr) << "Failed to create THS instance at index " << i;
     }
-    EXPECT_EQ(ths_create(), nullptr) << "Failed to create THS instance beyond max instances";
+    EXPECT_EQ(ths_create(NULL, THS_DEVICE_DHT11), nullptr) << "Failed to create THS instance beyond max instances";
 
     ths_destroy(&handles[0]);
-    ths_t replacement = ths_create();
+    ths_t replacement = ths_create(NULL, THS_DEVICE_DHT11);
     EXPECT_NE(replacement, nullptr) << "Failed to create replacement THS instance";
 
     ths_destroy(&replacement);
@@ -82,7 +82,7 @@ TEST_F(THSTest, CreateAfterDestroyReusesSlot)
 
 TEST_F(THSTest, GetTemperatureReturnsValidValue)
 {
-    ths_t handle = ths_create();
+    ths_t handle = ths_create(NULL, THS_DEVICE_DHT11);
     ASSERT_NE(handle, nullptr) << "Failed to create THS instance";
     int temperature = ths_get_temperature(handle);
     EXPECT_NE(temperature, 0) << "Failed to get temperature";
@@ -92,7 +92,7 @@ TEST_F(THSTest, GetTemperatureReturnsValidValue)
 
 TEST_F(THSTest, GetHumidityReturnsValidValue)
 {
-    ths_t handle = ths_create();
+    ths_t handle = ths_create(NULL, THS_DEVICE_DHT11);
     ASSERT_NE(handle, nullptr) << "Failed to create THS instance";
     int humidity = ths_get_humidity(handle);
     EXPECT_NE(humidity, 0) << "Failed to get humidity";
