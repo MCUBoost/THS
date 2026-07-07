@@ -297,7 +297,13 @@ def generate_documentation(build_type: str) -> bool:
     latex_dir = project_root / "docs" / "doxygen" / "latex"
     makefile = latex_dir / "Makefile"
     if makefile.is_file():
-        if not _require_tool("make"):
+        if shutil.which("pdflatex") is None:
+            log.warning(
+                "pdflatex not found; HTML docs generated, PDF skipped. "
+                "Install: sudo apt-get install -y texlive-latex-extra "
+                "texlive-fonts-recommended texlive-latex-recommended"
+            )
+        elif not _require_tool("make"):
             log.warning("make not found; HTML docs generated, PDF skipped.")
         else:
             # -interaction=nonstopmode: never wait for keyboard on LaTeX errors
@@ -312,7 +318,8 @@ def generate_documentation(build_type: str) -> bool:
                 return False
             log.success(f"PDF: {latex_dir / 'refman.pdf'}")
 
-    webbrowser.open(project_root / "docs" / "doxygen" / "html" / "index.html")
+    index_html = project_root / "docs" / "doxygen" / "html" / "index.html"
+    webbrowser.open(index_html.as_uri())
     log.success("Documentation generated (HTML; PDF if LaTeX is installed).")
     return True
 # --------------------------------------------------------------------------- #

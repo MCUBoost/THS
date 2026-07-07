@@ -64,9 +64,8 @@
 *.dump
 *.plist
 
-# Doxygen generated output
+# Doxygen generated output (regenerate with: bpm --doc)
 /docs/doxygen/
-
 # ------------------------------------------------------------------------------
 # CMake user-specific
 # ------------------------------------------------------------------------------
